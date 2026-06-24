@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelGuard Nexus | Tu Ecosistema de Videojuegos y Datos</title>
+    <style>
+        :root {
+            --primary-dark: #090d16;
+            --panel-bg: #121a2e;
+            --neon-purple: #8b5cf6;
+            --neon-cyan: #06b6d4;
+            --neon-green: #10b981;
+            --text-light: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-glow: #1e293b;
+        }
+
+        /* Variables para el Tema Ciberpunk Alternativo */
+        .cyberpunk-mode {
+            --primary-dark: #000000;
+            --panel-bg: #0b0f12;
+            --neon-purple: #ff0055;
+            --neon-cyan: #39ff14;
+            --border-glow: #ff0055;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.7;
+            color: var(--text-light);
+            background-color: var(--primary-dark);
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Barra superior de utilidad real */
+        .top-utility-bar {
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 0.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-glow);
+        }
+
+        header {
+            background: linear-gradient(135deg, #13113c, var(--primary-dark));
+            color: white;
+            text-align: center;
+            padding: 5rem 1rem;
+            border-bottom: 3px solid var(--neon-purple);
+            position: relative;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 3rem;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.7);
+            letter-spacing: -1px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Navegación Principal */
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: #0b0f19;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+            border-bottom: 1px solid var(--border-glow);
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 1.3rem 2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        nav button.active, nav button:hover {
+            color: #ffffff;
+            background-color: var(--panel-bg);
+            border-bottom: 4px solid var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .content-section {
+            display: none;
+            background: var(--panel-bg);
+            padding: 3.5rem;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-glow);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        h2 {
+            color: #ffffff;
+            font-size: 2rem;
+            margin-top: 0;
+            border-bottom: 2px solid var(--border-glow);
+            padding-bottom: 0.75rem;
+        }
+
+        h3 {
+            color: var(--neon-cyan);
+            font-size: 1.4rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* CAROUSEL DINÁMICO DE NOTICIAS (INTERACTIVO) */
+        .carousel-container {
+            position: relative;
+            background-color: #090d16;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            border: 1px solid var(--border-glow);
+            height: 350px;
+        }
+
+        .carousel-slide {
+            display: none;
+            height: 100%;
+            padding: 3rem;
+            box-sizing: border-box;
+            background-size: cover;
+            background-position: center;
+            flex-direction: column;
+            justify-content: flex-end;
+            background: linear-gradient(to top, rgba(11, 15, 25, 0.95), rgba(11, 15, 25, 0.3));
+        }
+
+        .carousel-slide.active {
+            display: flex;
+        }
+
+        .carousel-badge {
+            align-self: flex-start;
+            background-color: var(--neon-purple);
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0,0,0,0.6);
+            color: white;
+            border: 1px solid var(--border-glow);
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 50%;
+        }
+
+        .carousel-btn:hover { background-color: var(--neon-cyan); color: black;}
+        .btn-prev { left: 1rem; }
+        .btn-next { right: 1rem; }
+
+        /* SISTEMA DE FILTRADO DE JUEGOS */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-filter {
+            background-color: #1a233a;
+            color: white;
+            border: 1px solid var(--border-glow);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-filter.active, .btn-filter:hover {
+            background-color: var(--neon-cyan);
+            color: #000;
+            font-weight: 700;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background: #0b0f19;
+            border-radius: 10px;
+            border: 1px solid var(--border-glow);
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-purple);
+        }
+
+        .game-info { padding: 1.5rem; }
+        .game-info h4 { margin: 0 0 0.5rem 0; color: white; font-size: 1.25rem; }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--neon-green);
+            margin-right: 0.5rem;
+        }
+
+        /* TABLAS E INVENTARIOS */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background-color: #0b0f19;
+        }
+
+        th { background-color: #14133b; color: var(--neon-cyan); padding: 1.2rem; border: 1px solid var(--border-glow); text-align: left; }
+        td { padding: 1.2rem; border: 1px solid var(--border-glow); color: #cbd5e1; }
+
+        /* FORMULARIOS INTERACTIVOS */
+        .gamer-form {
+            background-color: #0b0f19;
+            padding: 2.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+        @media(max-width:768px){ .form-row { grid-template-columns: 1fr; } }
+
+        .form-group { display: flex; flex-direction: column; margin-bottom: 1.25rem; }
+        .form-group label { font-weight: 600; margin-bottom: 0.5rem; color: white; }
+        .form-group input, .form-group select { padding: 0.85rem; border: 1px solid var(--border-glow); border-radius: 8px; background-color: #172237; color: white; font-size: 1rem; }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--neon-purple), #6d28d9);
+            color: white; border: none; padding: 1rem 2.5rem; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer; box-shadow: 0 0 15px rgba(139, 92, 246, 0.4); transition: all 0.2s;
+        }
+        .btn-action:hover { transform: scale(1.02); box-shadow: 0 0 25px rgba(139, 92, 246, 0.6); }
+
+        /* COOKIE BANNER COMPLEJO CON PANEL DE CONFIGURACIÓN */
+        .cookie-banner {
+            position: fixed; bottom: 0; left: 0; right: 0; background-color: #070a12; color: white; padding: 2rem 3rem; box-shadow: 0 -10px 40px rgba(0,0,0,0.8); z-index: 1000; border-top: 2px solid var(--neon-purple);
+        }
+        .cookie-layout { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem; }
+        .cookie-config-panel { background-color: #121a2e; padding: 1.5rem; border-radius: 8px; margin-top: 1.5rem; border: 1px solid var(--border-glow); }
+
+        .toggle-switch { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+
+        .hidden { display: none !important; }
+        .alert-box { background-color: rgba(16, 185, 129, 0.15); color: #34d399; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--neon-green); font-weight: 600; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+
+    <div class="top-utility-bar">
+        <div><span>Estatus de Red: </span><span style="color: var(--neon-green); font-weight: bold;">● ÓPTIMO (Todos los sistemas online)</span></div>
+        <div>
+            <button onclick="toggleVisualTheme()" style="background: none; border: 1px solid var(--border-glow); color: white; padding: 0.25rem 0.75rem; border-radius: 4px; cursor: pointer;">⚡ Cambiar Interfaz Visual</button>
+        </div>
+    </div>
+
+    <header>
+        <h1>PixelGuard Nexus v2.6</h1>
+        <p>Tu Plataforma Definitiva de Videojuegos, Seguridad de Cuenta y Control de Datos</p>
+    </header>
+
+    <nav>
+        <button onclick="changeTab('inicio')" id="nav-inicio" class="active">Zona de Juegos</button>
+        <button onclick="changeTab('justificacion')" id="nav-justificacion">Justificación del Proyecto</button>
+        <button onclick="changeTab('clausulas')" id="nav-clausulas">Reglas de Privacidad</button>
+        <button onclick="changeTab('cookies')" id="nav-cookies">Inventario de Cookies</button>
+        <button onclick="changeTab('arco')" id="nav-arco">Ajustes de Cuenta (ARCO)</button>
+    </nav>
+
+    <div class="container">
+
+        <section id="inicio" class="content-section active">
+            <h2>Ecosistema de Contenido Gaming</h2>
+            <p>Bienvenido al hub de entretenimiento. Aquí recopilamos lanzamientos del catálogo global de este año 2026, monitoreo de latencia y actualizaciones críticas de parches de juego.</p>
+
+            <div class="carousel-container">
+                <div class="carousel-slide active" style="background-image: linear-gradient(to top, rgba(9,13,22,1), rgba(0,0,0,0.2));">
+                    <span class="carousel-badge">EVENTO EN VIVO</span>
+                    <h3>Torneo Mundial PixelGuard Masters 2026</h3>
+                    <p>Las inscripciones están abiertas de forma segura. El cifrado de cuentas asegura que tu ranking no sufra alteraciones.</p>
+                </div>
+                <div class="carousel-slide" style="background-image: linear-gradient(to top, rgba(9,13,22,1), rgba(0,0,0,0.2));">
+                    <span class="carousel-badge" style="background-color: var(--neon-cyan); color: #000;">ACTUALIZACIÓN</span>
+                    <h3>Servidores de Emparejamiento Expandidos</h3>
+                    <p>Desplegamos nuevos nodos regionales en Latinoamérica para reducir el ping de juego por debajo de los 20ms de forma estable.</p>
+                </div>
+                <button class="carousel-btn btn-prev" onclick="moveCarousel(-1)">&#10094;</button>
+                <button class="carousel-btn btn-next" onclick="moveCarousel(1)">&#10095;</button>
+            </div>
+
+            <h3>🕹️ Catálogo de Servidores y Estado de Títulos</h3>
+            <div class="filter-bar">
+                <button class="btn-filter active" onclick="filterGames('all')">Todos los Sistemas</button>
+                <button class="btn-filter" onclick="filterGames('pc')">PC MasterRace</button>
+                <button class="btn-filter" onclick="filterGames('console')">Consolas Siguiente Gen</button>
+            </div>
+
+            <div class="games-grid" id="gamesGrid">
+                <div class="game-card" data-category="pc">
+                    <div class="game-info">
+                        <h4>CyberChronicles 2.6</h4>
+                        <p>RPG de acción en mundos virtuales interconectados. Parche de optimización de texturas listo.</p>
+                        <div style="margin-top: 1rem;"><span class="status-indicator"></span><span style="font-size: 0.9rem; color: var(--text-muted);">Servidor Estable (PC)</span></div>
+                    </div>
+                </div>
+                <div class="game-card" data-category="console">
+                    <div class="game-info">
+                        <h4>Stellar Tactics: Arena</h4>
+                        <p>Combates espaciales competitivos 5v5 en arenas cerradas estratégicas.</p>
+                        <div style="margin-top: 1rem;"><span class="status-indicator"></span><span style="font-size: 0.9rem; color: var(--text-muted);">Servidor Estable (Consola)</span></div>
+                    </div>
+                </div>
+                <div class="game-card" data-category="pc">
+                    <div class="game-info">
+                        <h4>Realm of Runes</h4>
+                        <p>MMORPG masivo cooperativo. Mazmorras de temporada abiertas para incursiones de gremios.</p>
+                        <div style="margin-top: 1rem;"><span class="status-indicator" style="background-color: #fbbf24;"></span><span style="font-size: 0.9rem; color: var(--text-muted);">Parche en Curso (PC)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="justificacion" class="content-section">
+            <h2>Justificación Metodológica y Sustento Teórico del Portal</h2>
+            <p>Este sistema ha sido diseñado como un modelo formal de gobierno de datos corporativo. Justifico su arquitectura bajo tres ejes fundamentales de cumplimiento:</p>
+            <ul>
+                <li><strong>Sustento Normativo Completo:</strong> Alineado rigurosamente con los requerimientos del Reglamento General de Protección de Datos (RGPD) internacional, habilitando canales auditables para mitigar riesgos legales de multas corporativas.</li>
+                <li><strong>Garantía Informática:</strong> Estructurado para resguardar la confidencialidad de los perfiles informáticos recopilados mediante la sanitización estricta de las variables enviadas.</li>
+                <li><strong>Ética del Gobierno de Datos:</strong> Rechazo explícito de herramientas intrusivas de rastreo cruzado para construir perfiles comerciales sin consentimiento consciente de nuestra base de usuarios.</li>
+            </ul>
+        </section>
+
+        <section id="clausulas" class="content-section">
+            <h2>Cláusulas de Privacidad del Perfil de Jugador</h2>
+            <p><strong>Clasificación del Documento:</strong> Transparencia Organizacional de Datos Públicos.</p>
+            
+            <h3>Cláusula Primera: Identificación Legal del Responsable</h3>
+            <p>El Gremio de Ciberseguridad e Infraestructura actúa formalmente como el Responsable Jurídico de la administración de las bases de datos de perfiles registrados. Correo vinculante de contacto: <code>soporte-datos@pixelguard.com</code>.</p>
+
+            <h3>Cláusula Segunda: Datos Recolectados y Propósitos</h3>
+            <p>Capturamos únicamente el identificador público (Gamertag) y correo para la autenticación única de tu cuenta. De forma automatizada, recolectamos telemetría técnica de latencia (ping) con el único fin de asignarte la región de emparejamiento óptima.</p>
+
+            <h3>Cláusula Tercera: Protocolos de Retención Temporal</h3>
+            <p>Los datos legibles e identificables del perfil de usuario permanecerán activos un máximo de 12 meses desde su última sesión activa. Concluido este ciclo de vida operativo, el sistema ejecuta un borrado lógico definitivo y seguro en los bloques de almacenamiento central.</p>
+        </section>
+
+        <section id="cookies" class="content-section">
+            <h2>Inventario de Almacenamiento Local y Cookies</h2>
+            <p>Detallamos de forma transparente las tecnologías persistentes que nuestro código inyecta localmente en el cliente de navegación:</p>
+            <p>Este sitio web inyecta cookies en tu navegador para optimizar tu experiencia gaming. 
+Por normativas de ciberseguridad, nuestras cookies tienen un <strong>periodo máximo de vida de 12 meses</strong>. 
+¿Qué pasa después de este tiempo? El navegador las destruye automáticamente, el servidor purga los tokens 
+y, en tu próxima visita, el banner de privacidad se volverá a desplegar para renovar tu consentimiento de forma segura.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Identificador Técnico</th>
+                        <th>Tipo Operativo</th>
+                        <th>Caducidad</th>
+                        <th>Propósito Específico del Código</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>_gamer_session_token</code></td>
+                        <td>Estricta Seguridad</td>
+                        <td>Cierre de navegador</td>
+                        <td>Verifica que las peticiones HTTP correspondan al usuario autenticado, previniendo ataques de secuestro de sesión.</td>
+                    </tr>
+                    <tr>
+                        <td><code>_nexus_privacy_status</code></td>
+                        <td>Esencial / Preferencia</td>
+                        <td>1 Año</td>
+                        <td>Almacena de forma binaria el estado del consentimiento de privacidad para no interrumpir con el banner en cada sesión.</td>
+                    </tr>
+                    <tr>
+                        <td><code>_telemetry_anon_tracker</code></td>
+                        <td>Analítica de Interfaz</td>
+                        <td>12 Meses</td>
+                        <td>Evalúa qué títulos o secciones del catálogo despiertan mayor interés de manera totalmente agregada y desvinculada de identidades físicas.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="arco" class="content-section">
+            <h2>Ajustes de Cuenta y Ventanilla de Derechos ARCO</h2>
+            <p>Ejerce el control sobre tus datos personales registrados en nuestro sistema informático a través de este canal automatizado:</p>
+
+            <div class="gamer-form">
+                <form id="arcoForm" onsubmit="triggerOtpPhase(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="formGamertag">Gamertag o Nombre:</label>
+                            <input type="text" id="formGamertag" required placeholder="Ej. MasterChief99">
+                        </div>
+                        <div class="form-group">
+                            <label for="formEmail">Correo Electrónico:</label>
+                            <input type="email" id="formEmail" required placeholder="tu-correo@gaming.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="formAction">Acción Regulatoria a Solicitar:</label>
+                        <select id="formAction">
+                            <option value="Acceso">Acceso (Quiero ver un reporte completo de los datos que guardan de mí)</option>
+                            <option value="Rectificación">Rectificación (Modificar datos erróneos de mi perfil)</option>
+                            <option value="Cancelación">Cancelación (Borrar mi cuenta y purgar mis datos para siempre)</option>
+                            <option value="Oposición">Oposición (Desactivar la recopilación de estadísticas de telemetría)</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin: 1.5rem 0; align-items: flex-start;">
+                        <input type="checkbox" id="formCheck" required style="width: 18px; height: 18px; margin-top: 0.2rem;">
+                        <label for="formCheck" style="font-size: 0.9rem;">Certifico bajo protesta de decir verdad que soy el titular legítimo del correo electrónico registrado y autorizo el procesamiento de esta solicitud.</label>
+                    </div>
+                    <button type="submit" class="btn-action">Solicitar Código de Validación</button>
+                </form>
+
+                <div id="otpValidationArea" class="hidden" style="margin-top: 2rem; border-top: 1px dashed var(--border-glow); padding-top: 2rem;">
+                    <h4 style="color: var(--neon-cyan); margin-top: 0;">🔒 Control Perimetral: Verificación Requerida</h4>
+                    <p>Para mitigar ataques de suplantación de identidad, hemos enviado un código dinámico OTP simulado de 6 dígitos a tu dirección de correo electrónico.</p>
+                    <div class="form-group" style="max-width: 250px;">
+                        <label for="otpInput">Ingresa el Código (Ingresa 123456):</label>
+                        <input type="text" id="otpInput" maxlength="6" placeholder="000000" style="text-align: center; font-size: 1.3rem; letter-spacing: 4px; font-weight: bold;">
+                    </div>
+                    <button type="button" class="btn-action" onclick="verifyOtpAndSubmit()" style="background: linear-gradient(135deg, var(--neon-green), #047857);">Confirmar Identidad y Enviar</button>
+                </div>
+
+                <div id="arcoFinalSuccess" class="alert-box hidden">
+                    <strong>[SISTEMA - OPERACIÓN COMPLETADA CON ÉXITO]:</strong> Token OTP validado correctamente. La solicitud ha sido asentada de forma auditable en nuestra base de datos. Plazo estimado de respuesta legal: 15 días hábiles.
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="cookieBanner" class="cookie-banner">
+        <div class="cookie-layout">
+            <div style="flex: 1; min-width: 300px;">
+                <p style="margin: 0;"><strong>Aviso de Gobernanza de Privacidad:</strong> Empleamos cookies de sesión para asegurar tu cuenta y scripts analíticos de rendimiento técnico anónimos. Ajusta tus privilegios antes de iniciar tu navegación.</p>
+            </div>
+            <div class="cookie-buttons">
+                <button onclick="saveAdvancedCookies('all')" class="btn-cookie btn-all">Aceptar Todo</button>
+                <button onclick="toggleCookieOptionsPanel()" class="btn-cookie btn-essential" style="border: 1px solid var(--neon-cyan); color: var(--neon-cyan);">Personalizar Ajustes</button>
+                <button onclick="saveAdvancedCookies('essential')" class="btn-cookie btn-essential">Rechazar Opcionales</button>
+            </div>
+        </div>
+
+        <div id="cookieConfigPanel" class="cookie-config-panel hidden">
+            <h4 style="margin-top: 0; color: var(--neon-cyan);">Panel Modular de Consentimiento de Scripts</h4>
+            <div class="toggle-switch">
+                <div><strong>1. Módulo Esencial y de Seguridad Tokenizado</strong><br><small style="color: var(--text-muted);">Indispensable para validar inicios de sesión y tokens de formularios ARCO. No se puede apagar.</small></div>
+                <div style="color: var(--neon-green); font-weight: bold;">SIEMPRE ACTIVO</div>
+            </div>
+            <div class="toggle-switch" style="border-top: 1px solid var(--border-glow); padding-top: 1rem; margin-top: 1rem;">
+                <div><strong>2. Módulo de Telemetría y Análisis Estadístico</strong><br><small style="color: var(--text-muted);">Mide de manera totalmente agregada las secciones de juegos con mayor tráfico de red.</small></div>
+                <div><input type="checkbox" id="checkboxOptionalCookie" checked style="width: 20px; height: 20px;"></div>
+            </div>
+            <button onclick="saveCustomizedCookieChoices()" class="btn-action" style="padding: 0.5rem 1.5rem; font-size: 0.9rem; margin-top: 1rem;">Confirmar Selección Guardada</button>
+        </div>
+    </div>
+
+    <script>
+        // CONTROL DE PESTAÑAS (SPA)
+        function changeTab(tabId) {
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('nav-' + tabId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // CAROUSEL DINÁMICO INTERACTIVO
+        let currentSlide = 0;
+        function showSlide(index) {
+            const slides = document.querySelectorAll('.carousel-slide');
+            if (index >= slides.length) currentSlide = 0;
+            if (index < 0) currentSlide = slides.length - 1;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide].classList.add('active');
+        }
+        function moveCarousel(step) {
+            currentSlide += step;
+            showSlide(currentSlide);
+        }
+
+        // FILTRADO INTERACTIVO DE JUEGOS
+        function filterGames(category) {
+            document.querySelectorAll('.filter-bar .btn-filter').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const cards = document.querySelectorAll('.game-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // CONTROL DINÁMICO DE TEMAS VISUALES
+        function toggleVisualTheme() {
+            document.body.classList.toggle('cyberpunk-mode');
+        }
+
+        // PANEL INTERACTIVO DE COOKIES GRANULARES
+        function toggleCookieOptionsPanel() {
+            document.getElementById('cookieConfigPanel').classList.toggle('hidden');
+        }
+        function saveAdvancedCookies(preference) {
+            document.getElementById('cookieBanner').classList.add('hidden');
+            localStorage.setItem('cookie_nexus_regulatory_v26', preference);
+        }
+        function saveCustomizedCookieChoices() {
+            const isOptionalAllowed = document.getElementById('checkboxOptionalCookie').checked;
+            saveAdvancedCookies(isOptionalAllowed ? 'all' : 'only-essential');
+        }
+
+        // FLUJO DE INTERACTIVIDAD FORMULARIO ARCO (FASES EN DOS PASOS)
+        function triggerOtpPhase(event) {
+            event.preventDefault();
+            document.getElementById('otpValidationArea').classList.remove('hidden');
+            alert('Simulación: Código de validación generado internamente. Por favor ingresa "123456" en el panel inferior para simular la verificación.');
+        }
+
+        function verifyOtpAndSubmit() {
+            const otpCode = document.getElementById('otpInput').value;
+            if (otpCode === '123456') {
+                document.getElementById('otpValidationArea').classList.add('hidden');
+                document.getElementById('arcoForm').classList.add('hidden');
+                document.getElementById('arcoFinalSuccess').classList.remove('hidden');
+                
+                console.log(`[AUDITORÍA DE PRIVACIDAD]: Solicitud legal procesada tras autenticación exitosa en canal OTP.`);
+            } else {
+                alert('Código OTP incorrecto o inválido. Ingrese el código "123456" provisto por el sistema de control.');
+            }
+        }
+
+        // CONTROL DE ARRANQUE E INTEGRIDAD AL CARGAR
+        window.onload = function() {
+            const consentStored = localStorage.getItem('cookie_nexus_regulatory_v26');
+            if(consentStored === 'all' || consentStored === 'only-essential') {
+                document.getElementById('cookieBanner').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
